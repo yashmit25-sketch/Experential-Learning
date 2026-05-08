@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cosmic Podcast</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Hidden audio element (actual engine) -->
+<audio id="audioEngine" preload="none"></audio>
+
+<div class="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+                    <rect x="8" y="2" width="6" height="11" rx="3" fill="white"/>
+                    <path d="M4 10a7 7 0 0 0 14 0" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    <line x1="11" y1="17" x2="11" y2="21" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="7" y1="21" x2="15" y2="21" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="logo-text">Cosmic</span>
+        </div>
+
+        <div class="sidebar-search">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 18 18" fill="none">
+                <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M11 11l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search episodes…" oninput="filterEpisodes(this.value)" autocomplete="off">
+        </div>
+
+        <nav class="nav">
+            <a href="#" class="nav-item active" data-nav="home">
+                <svg class="nav-icon" viewBox="0 0 18 18" fill="none"><path d="M2 9L9 2l7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 7v8h4v-4h2v4h4V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Home
+            </a>
+            <a href="#" class="nav-item" data-nav="library">
+                <svg class="nav-icon" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+                Library
+            </a>
+            <a href="#" class="nav-item" data-nav="bookmarks">
+                <svg class="nav-icon" viewBox="0 0 18 18" fill="none"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                Saved <span id="savedCount" class="ms-auto badge bg-success" style="display:none;">0</span>
+            </a>
+        </nav>
+
+        <!-- Live Stats -->
+        <div class="sidebar-stats">
+            <div class="stat-row">
+                <span class="stat-label">Episodes</span>
+                <span class="stat-val" id="statEpisodes">3</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Total Runtime</span>
+                <span class="stat-val" id="statRuntime">131 min</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Saved</span>
+                <span class="stat-val" id="statSaved">0</span>
+            </div>
+        </div>
+
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+            <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.42 1.42M13.36 13.36l1.42 1.42M3.22 14.78l1.42-1.42M13.36 4.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span id="themeLabel">Light Mode</span>
+        </button>
+
+        <div class="sidebar-platforms">
+            <p class="platform-label">Listen on</p>
+            <a href="#" class="platform-btn"><span class="platform-dot spotify"></span>Spotify</a>
+            <a href="#" class="platform-btn"><span class="platform-dot apple"></span>Apple Podcasts</a>
+            <a href="#" class="platform-btn"><span class="platform-dot google"></span>Google Podcasts</a>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-inner">
+                <div class="hero-cover">
+                    <svg width="65" height="65" viewBox="0 0 70 70" fill="none">
+                        <circle cx="35" cy="35" r="30" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                        <rect x="27" y="11" width="16" height="28" rx="8" fill="white" opacity="0.95"/>
+                        <path d="M15 33a20 20 0 0 0 40 0" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                        <line x1="35" y1="53" x2="35" y2="62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="26" y1="62" x2="44" y2="62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="hero-info">
+                    <span class="hero-tag">Podcast</span>
+                    <h1 class="hero-title">The Cosmic<br>Podcast</h1>
+                    <p class="hero-desc">Exploring black holes, alien life, time travel, and the deepest mysteries of our universe. New episodes every week.</p>
+                    <div class="hero-meta">
+                        <span id="episodeCountBadge" class="badge bg-success">3 Episodes</span>
+                        <span class="meta-sep">&middot;</span>
+                        <span>2026</span>
+                        <span class="meta-sep">&middot;</span>
+                        <span>Science &amp; Space</span>
+                        <span class="meta-sep">&middot;</span>
+                        <span id="totalRuntimeLabel">131 min total</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLAYER CONTROLS -->
+        <div class="controls-bar">
+            <button class="play-btn" id="mainPlayBtn" title="Play / Pause  [Space]" onclick="togglePlay()">
+                <svg id="playIcon" width="20" height="20" viewBox="0 0 22 22" fill="none">
+                    <path d="M6 4l13 7-13 7V4z" fill="#000"/>
+                </svg>
+                <svg id="pauseIcon" width="20" height="20" viewBox="0 0 22 22" fill="none" style="display:none;">
+                    <rect x="5" y="4" width="4" height="14" rx="1.5" fill="#000"/>
+                    <rect x="13" y="4" width="4" height="14" rx="1.5" fill="#000"/>
+                </svg>
+            </button>
+
+            <div class="custom-player">
+                <div class="player-top">
+                    <span class="player-now" id="playerNowTitle">Select an episode to play</span>
+                    <span class="player-time" id="playerTime">0:00 / 0:00</span>
+                </div>
+                <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Volume -->
+            <div class="volume-wrap">
+                <svg class="volume-icon" id="volIcon" onclick="toggleMute()" width="16" height="16" viewBox="0 0 20 20" fill="none">
+                    <path d="M3 7h3l5-4v14l-5-4H3V7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path id="volWave1" d="M14 7a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path id="volWave2" d="M16.5 4.5a7 7 0 0 1 0 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" oninput="setVolume(this.value)">
+            </div>
+
+            <!-- Playback speed -->
+            <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()" title="Playback speed">1×</button>
+        </div>
+
+        <!-- EPISODES -->
+        <div class="content">
+            <div class="section-header">
+                <h2 class="section-title">All Episodes</h2>
+                <span class="ep-count-badge" id="visibleCount">3 shown</span>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+                <button class="filter-btn" data-filter="saved" onclick="setFilter('saved', this)">
+                    <svg width="11" height="11" viewBox="0 0 18 18" fill="none" style="margin-right:3px;"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                    Saved
+                </button>
+                <select class="sort-select" id="sortSelect" onchange="sortEpisodes(this.value)">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="shortest">Shortest</option>
+                    <option value="longest">Longest</option>
+                </select>
+            </div>
+
+            <!-- Toast -->
+            <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100;">
+                <div id="playToast" class="toast align-items-center border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body" id="toastMsg">Now playing...</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ep-list" id="epList">
+                <!-- Ep 1 -->
+                <div class="ep-row playing" id="row1" data-ep="1" data-duration="42" data-saved="false" onclick="rowClick(event,1,'Black Holes Explained')">
+                    <div class="ep-num green playing-anim" id="epNum1">
+                        <div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+                    </div>
+                    <div class="ep-info">
+                        <div class="ep-title">Black Holes Explained</div>
+                        <div class="ep-sub">
+                            <span class="live-badge" id="live1">Now Playing</span>
+                            <span>42 min</span>
+                        </div>
+                    </div>
+                    <div class="ep-actions">
+                        <button class="bookmark-btn" id="bm1" onclick="event.stopPropagation(); toggleBookmark(1)" title="Save episode">
+                            <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="expand-btn" onclick="event.stopPropagation(); toggleNotes('notes1',this)">Show Notes ▾</button>
+                        <button class="ep-play-sm" id="playBtn1" onclick="event.stopPropagation(); playEpisode(1,'Black Holes Explained')">
+                            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 2l9 5-9 5V2z" fill="#000"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="ep-notes" id="notes1">
+                    <p>Dive deep into one of the universe's most extreme phenomena. We cover how black holes form from dying stars, Hawking radiation, and what would actually happen if you fell into one.</p>
+                    <div class="ep-notes-tags"><span class="ep-tag">Physics</span><span class="ep-tag">Space</span><span class="ep-tag">Einstein</span></div>
+                </div>
+
+                <!-- Ep 2 -->
+                <div class="ep-row" id="row2" data-ep="2" data-duration="38" data-saved="false" onclick="rowClick(event,2,'Are Aliens Real?')">
+                    <div class="ep-num purple" id="epNum2">02</div>
+                    <div class="ep-info">
+                        <div class="ep-title">Are Aliens Real?</div>
+                        <div class="ep-sub"><span>38 min</span></div>
+                    </div>
+                    <div class="ep-actions">
+                        <button class="bookmark-btn" id="bm2" onclick="event.stopPropagation(); toggleBookmark(2)" title="Save episode">
+                            <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="expand-btn" onclick="event.stopPropagation(); toggleNotes('notes2',this)">Show Notes ▾</button>
+                        <button class="ep-play-sm" id="playBtn2" onclick="event.stopPropagation(); playEpisode(2,'Are Aliens Real?')">
+                            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 2l9 5-9 5V2z" fill="#000"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="ep-notes" id="notes2">
+                    <p>From the Drake Equation to the Fermi Paradox, we explore the science and speculation behind extraterrestrial life. Could we really be the only intelligent species in the cosmos?</p>
+                    <div class="ep-notes-tags"><span class="ep-tag">Astrobiology</span><span class="ep-tag">SETI</span><span class="ep-tag">Fermi</span></div>
+                </div>
+
+                <!-- Ep 3 -->
+                <div class="ep-row" id="row3" data-ep="3" data-duration="51" data-saved="false" onclick="rowClick(event,3,'Time Travel Mystery')">
+                    <div class="ep-num red" id="epNum3">03</div>
+                    <div class="ep-info">
+                        <div class="ep-title">Time Travel Mystery</div>
+                        <div class="ep-sub"><span>51 min</span></div>
+                    </div>
+                    <div class="ep-actions">
+                        <button class="bookmark-btn" id="bm3" onclick="event.stopPropagation(); toggleBookmark(3)" title="Save episode">
+                            <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button class="expand-btn" onclick="event.stopPropagation(); toggleNotes('notes3',this)">Show Notes ▾</button>
+                        <button class="ep-play-sm" id="playBtn3" onclick="event.stopPropagation(); playEpisode(3,'Time Travel Mystery')">
+                            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 2l9 5-9 5V2z" fill="#000"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="ep-notes" id="notes3">
+                    <p>Can time travel exist? We break down special relativity, the twin paradox, wormholes, and Gödel's rotating universe solution that technically permits closed time-like curves.</p>
+                    <div class="ep-notes-tags"><span class="ep-tag">Relativity</span><span class="ep-tag">Quantum</span><span class="ep-tag">Wormholes</span></div>
+                </div>
+            </div>
+
+            <!-- Add Episode -->
+            <div class="mt-4 text-end">
+                <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#addEpisodeModal">
+                    + Add Episode
+                </button>
+            </div>
+        </div>
+
+        <!-- NOW PLAYING FOOTER -->
+        <footer class="now-bar">
+            <div class="now-dot" id="nowDot"></div>
+            <div class="now-info">
+                <div class="now-title" id="nowTitle">Black Holes Explained — Ep. 01</div>
+                <div class="now-sub">The Cosmic Podcast</div>
+            </div>
+            <div class="kbd-hint">
+                <span><kbd class="kbd">Space</kbd> play/pause</span>
+                <span><kbd class="kbd">←</kbd><kbd class="kbd">→</kbd> seek</span>
+                <span><kbd class="kbd">M</kbd> mute</span>
+            </div>
+            <span class="copyright">&copy; 2026 The Cosmic Podcast</span>
+        </footer>
+    </main>
+</div>
+
+<!-- ADD EPISODE MODAL -->
+<div class="modal fade" id="addEpisodeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-white">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Episode</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Episode Title</label>
+                    <input type="text" class="form-control" id="newEpTitle" placeholder="e.g. Dark Matter Explained">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Duration (minutes)</label>
+                    <input type="number" class="form-control" id="newEpDuration" placeholder="e.g. 45" min="1" max="300">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Show Notes</label>
+                    <textarea class="form-control" id="newEpNotes" rows="3" placeholder="Brief episode description…"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tags (comma separated)</label>
+                    <input type="text" class="form-control" id="newEpTags" placeholder="e.g. Physics, Space, Quantum">
+                </div>
+                <div id="formError" class="text-danger small d-none">Please fill in all required fields.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="addEpisode()">Add Episode</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ================================================================
+   THE COSMIC PODCAST — JAVASCRIPT
+   Features: Real audio engine, progress bar, volume, speed,
+   search/filter/sort, bookmarks, localStorage, keyboard shortcuts,
+   theme toggle, dynamic episode adding
+   ================================================================ */
+
+// ── STATE ──────────────────────────────────────────────────────
+var state = {
+    currentEp:   1,
+    isPlaying:   false,
+    isMuted:     false,
+    volume:      0.8,
+    speed:       1,
+    speedOptions:[0.75, 1, 1.25, 1.5, 2],
+    speedIdx:    1,
+    totalEps:    3,
+    savedEps:    {},      // { epNum: true/false }
+    filter:      'all',
+    runtimes:    { 1: 42, 2: 38, 3: 51 }
+};
+
+// Restore from localStorage
+(function restoreState() {
+    try {
+        var saved = localStorage.getItem('cosmicSaved');
+        if (saved) state.savedEps = JSON.parse(saved);
+        var vol = localStorage.getItem('cosmicVolume');
+        if (vol !== null) state.volume = parseFloat(vol);
+        var lastEp = localStorage.getItem('cosmicLastEp');
+        if (lastEp) state.currentEp = parseInt(lastEp);
+        var theme = localStorage.getItem('cosmicTheme') || 'dark';
+        setThemeImmediate(theme);
+    } catch(e) {}
+})();
+
+// Restore bookmark UI
+(function restoreBookmarkUI() {
+    Object.keys(state.savedEps).forEach(function(ep) {
+        if (state.savedEps[ep]) markBookmarked(parseInt(ep));
+    });
+    updateSavedStats();
+})();
+
+// Set volume from state
+document.getElementById('volumeSlider').value = state.volume;
+
+// Audio engine reference
+var audio = document.getElementById('audioEngine');
+audio.volume = state.volume;
+
+// ── AUDIO ENGINE ───────────────────────────────────────────────
+audio.addEventListener('timeupdate', function() {
+    if (!audio.duration) return;
+    var pct = (audio.currentTime / audio.duration) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('playerTime').textContent =
+        formatTime(audio.currentTime) + ' / ' + formatTime(audio.duration);
+});
+
+audio.addEventListener('ended', function() {
+    // Auto-advance to next episode
+    var next = state.currentEp + 1;
+    if (next <= state.totalEps) {
+        playEpisode(next, getEpTitle(next));
+    } else {
+        setPlayingState(false);
+        showToast('🎉 All episodes played!');
+    }
+});
+
+audio.addEventListener('play',  function() { setPlayingState(true); });
+audio.addEventListener('pause', function() { setPlayingState(false); });
+
+function formatTime(s) {
+    if (isNaN(s)) return '0:00';
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+// ── PLAY / PAUSE ───────────────────────────────────────────────
+function togglePlay() {
+    if (audio.paused) {
+        // If no src yet, play episode 1
+        if (!audio.src || audio.src === window.location.href) {
+            playEpisode(state.currentEp, getEpTitle(state.currentEp));
+            return;
+        }
+        audio.play().catch(function() {
+            // No real audio file — simulate playing
+            simulatePlay();
+        });
+    } else {
+        audio.pause();
+    }
+}
+
+function simulatePlay() {
+    // Demo mode: fake progress since no real mp3
+    state.isPlaying = !state.isPlaying;
+    setPlayingState(state.isPlaying);
+    if (state.isPlaying) {
+        state._simInterval = setInterval(function() {
+            var fill = document.getElementById('progressFill');
+            var cur = parseFloat(fill.style.width) || 0;
+            cur += 0.08;
+            if (cur >= 100) { cur = 0; clearInterval(state._simInterval); setPlayingState(false); }
+            fill.style.width = cur + '%';
+            // fake time
+            var totalSec = (state.runtimes[state.currentEp] || 42) * 60;
+            var curSec = (cur / 100) * totalSec;
+            document.getElementById('playerTime').textContent =
+                formatTime(curSec) + ' / ' + formatTime(totalSec);
+        }, 200);
+    } else {
+        clearInterval(state._simInterval);
+    }
+}
+
+function setPlayingState(playing) {
+    state.isPlaying = playing;
+    document.getElementById('playIcon').style.display  = playing ? 'none' : 'block';
+    document.getElementById('pauseIcon').style.display = playing ? 'block' : 'none';
+
+    // Animate eq bars on active ep
+    var numEl = document.getElementById('epNum' + state.currentEp);
+    if (numEl) {
+        if (playing) {
+            numEl.classList.add('playing-anim');
+            numEl.innerHTML = '<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>';
+        } else {
+            numEl.classList.remove('playing-anim');
+            numEl.textContent = String(state.currentEp).padStart(2, '0');
+        }
+    }
+}
+
+// ── PLAY EPISODE ──────────────────────────────────────────────
+function playEpisode(epNum, epName) {
+    clearInterval(state._simInterval);
+
+    // Reset all rows
+    document.querySelectorAll('.ep-row').forEach(function(row) {
+        row.classList.remove('playing');
+    });
+    document.querySelectorAll('.live-badge').forEach(function(b) { b.style.display = 'none'; });
+    // Reset all ep-num to their number text
+    for (var i = 1; i <= state.totalEps; i++) {
+        var n = document.getElementById('epNum' + i);
+        if (n) { n.classList.remove('playing-anim'); n.textContent = String(i).padStart(2, '0'); }
+    }
+
+    state.currentEp = epNum;
+    localStorage.setItem('cosmicLastEp', epNum);
+
+    var row = document.getElementById('row' + epNum);
+    if (row) row.classList.add('playing');
+
+    var badge = document.getElementById('live' + epNum);
+    if (badge) badge.style.display = 'inline';
+    else {
+        // Create dynamically
+        var sub = row && row.querySelector('.ep-sub');
+        if (sub) {
+            var sp = document.createElement('span');
+            sp.className = 'live-badge'; sp.id = 'live' + epNum; sp.textContent = 'Now Playing';
+            sub.prepend(sp);
+        }
+    }
+
+    // Update footer + player title
+    document.getElementById('nowTitle').textContent = epName + ' — Ep. ' + String(epNum).padStart(2,'0');
+    document.getElementById('playerNowTitle').textContent = epName;
+
+    // Try to load real audio (graceful fallback to simulate)
+    audio.src = 'ep' + epNum + '.mp3';
+    audio.playbackRate = state.speed;
+    audio.volume = state.volume;
+    audio.play().catch(function() {
+        // No real file — simulate
+        setPlayingState(true);
+        simulatePlay();
+    });
+
+    showToast('▶ Now playing: ' + epName);
+}
+
+function rowClick(event, epNum, epName) {
+    // Don't trigger if clicking on buttons
+    if (event.target.closest('button')) return;
+    playEpisode(epNum, epName);
+}
+
+function getEpTitle(epNum) {
+    var row = document.getElementById('row' + epNum);
+    return row ? row.querySelector('.ep-title').textContent : 'Episode ' + epNum;
+}
+
+// ── PROGRESS SEEK ──────────────────────────────────────────────
+function seekAudio(event) {
+    var wrap = document.getElementById('progressWrap');
+    var rect = wrap.getBoundingClientRect();
+    var pct  = (event.clientX - rect.left) / rect.width;
+    pct = Math.max(0, Math.min(1, pct));
+    if (audio.duration) {
+        audio.currentTime = pct * audio.duration;
+    } else {
+        // Simulated seek
+        document.getElementById('progressFill').style.width = (pct * 100) + '%';
+    }
+}
+
+// ── VOLUME ─────────────────────────────────────────────────────
+function setVolume(val) {
+    state.volume = parseFloat(val);
+    audio.volume = state.volume;
+    localStorage.setItem('cosmicVolume', state.volume);
+    // Update icon
+    var w1 = document.getElementById('volWave1');
+    var w2 = document.getElementById('volWave2');
+    if (state.volume === 0) {
+        w1 && (w1.style.opacity = '0'); w2 && (w2.style.opacity = '0');
+    } else if (state.volume < 0.5) {
+        w1 && (w1.style.opacity = '1'); w2 && (w2.style.opacity = '0');
+    } else {
+        w1 && (w1.style.opacity = '1'); w2 && (w2.style.opacity = '1');
+    }
+}
+
+function toggleMute() {
+    state.isMuted = !state.isMuted;
+    audio.muted = state.isMuted;
+    var slider = document.getElementById('volumeSlider');
+    slider.value = state.isMuted ? 0 : state.volume;
+    setVolume(state.isMuted ? 0 : state.volume);
+}
+
+// ── PLAYBACK SPEED ─────────────────────────────────────────────
+function cycleSpeed() {
+    state.speedIdx = (state.speedIdx + 1) % state.speedOptions.length;
+    state.speed = state.speedOptions[state.speedIdx];
+    audio.playbackRate = state.speed;
+    document.getElementById('speedBtn').textContent = state.speed + '×';
+    showToast('Playback speed: ' + state.speed + '×');
+}
+
+// ── SHOW NOTES TOGGLE ─────────────────────────────────────────
+function toggleNotes(id, btn) {
+    var el = document.getElementById(id);
+    var isOpen = el.classList.toggle('open');
+    btn.textContent = isOpen ? 'Hide Notes ▴' : 'Show Notes ▾';
+}
+
+// ── BOOKMARKS ──────────────────────────────────────────────────
+function toggleBookmark(epNum) {
+    state.savedEps[epNum] = !state.savedEps[epNum];
+    if (state.savedEps[epNum]) markBookmarked(epNum);
+    else unmarkBookmarked(epNum);
+    saveBookmarks();
+    updateSavedStats();
+    showToast(state.savedEps[epNum] ? '🔖 Episode saved!' : 'Removed from saved');
+}
+
+function markBookmarked(epNum) {
+    var btn = document.getElementById('bm' + epNum);
+    if (btn) btn.classList.add('saved');
+    var row = document.getElementById('row' + epNum);
+    if (row) row.dataset.saved = 'true';
+}
+
+function unmarkBookmarked(epNum) {
+    var btn = document.getElementById('bm' + epNum);
+    if (btn) btn.classList.remove('saved');
+    var row = document.getElementById('row' + epNum);
+    if (row) row.dataset.saved = 'false';
+}
+
+function saveBookmarks() {
+    try { localStorage.setItem('cosmicSaved', JSON.stringify(state.savedEps)); } catch(e) {}
+}
+
+function updateSavedStats() {
+    var count = Object.values(state.savedEps).filter(Boolean).length;
+    document.getElementById('statSaved').textContent = count;
+    var badge = document.getElementById('savedCount');
+    if (count > 0) { badge.textContent = count; badge.style.display = 'inline'; }
+    else { badge.style.display = 'none'; }
+}
+
+// ── SEARCH / FILTER ───────────────────────────────────────────
+function filterEpisodes(query) {
+    query = query.toLowerCase().trim();
+    var rows = document.querySelectorAll('.ep-row');
+    var visible = 0;
+    rows.forEach(function(row) {
+        var title = row.querySelector('.ep-title').textContent.toLowerCase();
+        var notes = document.getElementById('notes' + row.dataset.ep);
+        var notesText = notes ? notes.textContent.toLowerCase() : '';
+        var matchSearch = !query || title.includes(query) || notesText.includes(query);
+        var matchFilter = state.filter === 'all' || (state.filter === 'saved' && row.dataset.saved === 'true');
+        if (matchSearch && matchFilter) { row.classList.remove('hidden'); visible++; }
+        else row.classList.add('hidden');
+    });
+    document.getElementById('visibleCount').textContent = visible + ' shown';
+}
+
+function setFilter(type, btn) {
+    state.filter = type;
+    document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    filterEpisodes(document.getElementById('searchInput').value);
+}
+
+// ── SORT ──────────────────────────────────────────────────────
+function sortEpisodes(order) {
+    var list = document.getElementById('epList');
+    var pairs = [];
+    // Collect all ep-row + ep-notes pairs
+    var children = Array.from(list.children);
+    var i = 0;
+    while (i < children.length) {
+        if (children[i].classList.contains('ep-row')) {
+            pairs.push({ row: children[i], notes: children[i+1] && children[i+1].classList.contains('ep-notes') ? children[i+1] : null });
+            i += (pairs[pairs.length-1].notes ? 2 : 1);
+        } else { i++; }
+    }
+    pairs.sort(function(a, b) {
+        var durA = parseInt(a.row.dataset.duration) || 0;
+        var durB = parseInt(b.row.dataset.duration) || 0;
+        var numA = parseInt(a.row.dataset.ep) || 0;
+        var numB = parseInt(b.row.dataset.ep) || 0;
+        if (order === 'oldest')   return numA - numB;
+        if (order === 'newest')   return numB - numA;
+        if (order === 'shortest') return durA - durB;
+        if (order === 'longest')  return durB - durA;
+        return 0;
+    });
+    pairs.forEach(function(p) {
+        list.appendChild(p.row);
+        if (p.notes) list.appendChild(p.notes);
+    });
+}
+
+// ── ADD EPISODE ───────────────────────────────────────────────
+var COLORS = ['green', 'purple', 'red', 'blue', 'orange'];
+
+function addEpisode() {
+    var title    = document.getElementById('newEpTitle').value.trim();
+    var duration = parseInt(document.getElementById('newEpDuration').value.trim());
+    var notes    = document.getElementById('newEpNotes').value.trim();
+    var tagsRaw  = document.getElementById('newEpTags').value.trim();
+    var errDiv   = document.getElementById('formError');
+
+    if (!title || !duration || !notes) { errDiv.classList.remove('d-none'); return; }
+    errDiv.classList.add('d-none');
+
+    state.totalEps++;
+    var epNum  = state.totalEps;
+    var colour = COLORS[(epNum - 1) % COLORS.length];
+    var numStr = String(epNum).padStart(2, '0');
+    var notesId = 'notes' + epNum;
+
+    // Build tag HTML
+    var tagHTML = '';
+    if (tagsRaw) {
+        tagsRaw.split(',').slice(0,4).forEach(function(t) {
+            tagHTML += '<span class="ep-tag">' + escapeHTML(t.trim()) + '</span>';
+        });
+    }
+
+    var list = document.getElementById('epList');
+
+    // Row
+    var rowDiv = document.createElement('div');
+    rowDiv.className    = 'ep-row';
+    rowDiv.id           = 'row' + epNum;
+    rowDiv.dataset.ep   = epNum;
+    rowDiv.dataset.duration = duration;
+    rowDiv.dataset.saved    = 'false';
+    rowDiv.setAttribute('onclick', 'rowClick(event,' + epNum + ',"' + escapeHTML(title) + '")');
+    rowDiv.innerHTML =
+        '<div class="ep-num ' + colour + '" id="epNum' + epNum + '">' + numStr + '</div>' +
+        '<div class="ep-info">' +
+            '<div class="ep-title">' + escapeHTML(title) + '</div>' +
+            '<div class="ep-sub"><span>' + duration + ' min</span></div>' +
+        '</div>' +
+        '<div class="ep-actions">' +
+            '<button class="bookmark-btn" id="bm' + epNum + '" onclick="event.stopPropagation();toggleBookmark(' + epNum + ')" title="Save episode">' +
+                '<svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M4 2h10a1 1 0 0 1 1 1v13l-6-4-6 4V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>' +
+            '</button>' +
+            '<button class="expand-btn" onclick="event.stopPropagation();toggleNotes(\'' + notesId + '\',this)">Show Notes ▾</button>' +
+            '<button class="ep-play-sm" id="playBtn' + epNum + '" onclick="event.stopPropagation();playEpisode(' + epNum + ',\'' + escapeHTML(title) + '\')">' +
+                '<svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M3 2l9 5-9 5V2z" fill="#000"/></svg>' +
+            '</button>' +
+        '</div>';
+
+    // Notes
+    var notesDiv = document.createElement('div');
+    notesDiv.className = 'ep-notes';
+    notesDiv.id        = notesId;
+    notesDiv.innerHTML = '<p>' + escapeHTML(notes) + '</p><div class="ep-notes-tags">' + tagHTML + '</div>';
+
+    list.appendChild(rowDiv);
+    list.appendChild(notesDiv);
+
+    // Update runtimes & stats
+    state.runtimes[epNum] = duration;
+    updateStats();
+
+    // Clear + close
+    ['newEpTitle','newEpDuration','newEpNotes','newEpTags'].forEach(function(id) {
+        document.getElementById(id).value = '';
+    });
+    bootstrap.Modal.getInstance(document.getElementById('addEpisodeModal')).hide();
+    showToast('✅ "' + title + '" added!');
+
+    // Re-apply current filter/search
+    filterEpisodes(document.getElementById('searchInput').value);
+}
+
+function updateStats() {
+    var totalRuntime = Object.values(state.runtimes).reduce(function(a,b) { return a+b; }, 0);
+    document.getElementById('statEpisodes').textContent = state.totalEps;
+    document.getElementById('statRuntime').textContent  = totalRuntime + ' min';
+    document.getElementById('episodeCountBadge').textContent = state.totalEps + ' Episodes';
+    document.getElementById('totalRuntimeLabel').textContent = totalRuntime + ' min total';
+    document.getElementById('visibleCount').textContent = document.querySelectorAll('.ep-row:not(.hidden)').length + ' shown';
+}
+
+// ── THEME TOGGLE ──────────────────────────────────────────────
+function setThemeImmediate(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = document.getElementById('themeLabel');
+    if (btn) btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+}
+
+function toggleTheme() {
+    var current = document.documentElement.getAttribute('data-theme') || 'dark';
+    var next    = current === 'dark' ? 'light' : 'dark';
+    setThemeImmediate(next);
+    try { localStorage.setItem('cosmicTheme', next); } catch(e) {}
+}
+
+// ── KEYBOARD SHORTCUTS ─────────────────────────────────────────
+document.addEventListener('keydown', function(e) {
+    // Don't fire when typing in input/textarea
+    if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+
+    if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+    } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (audio.duration) audio.currentTime = Math.min(audio.currentTime + 10, audio.duration);
+    } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        if (audio.duration) audio.currentTime = Math.max(audio.currentTime - 10, 0);
+    } else if (e.key.toLowerCase() === 'm') {
+        toggleMute();
+    } else if (e.key.toLowerCase() === 's') {
+        // Speed
+        cycleSpeed();
+    }
+});
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(message) {
+    var toastEl = document.getElementById('playToast');
+    document.getElementById('toastMsg').textContent = message;
+    new bootstrap.Toast(toastEl, { delay: 2800 }).show();
+}
+
+document.querySelectorAll('.nav-item').forEach(function(item) {
+    item.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+        this.classList.add('active');
+    });
+});
+
+// ── ESCAPE HTML ───────────────────────────────────────────────
+function escapeHTML(str) {
+    return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+setVolume(state.volume);
+updateStats();
+</script>
+</body>
+</html>
